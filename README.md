@@ -6,7 +6,7 @@ Clone the simulator alongside the training code and run the CPU checks from the 
 
 ```bash
 git clone https://github.com/antonalth/cs2model_cs2c_fork.git cs2.c
-git -C cs2.c switch --detach 34045c6a4dc34ae479cfb9cdece7b332970d5fdb
+git -C cs2.c switch --detach 2d70c285ffbf5b57d974fabb62d306af188348f1
 bash transformers/model6/docker.sh sim
 ```
 
