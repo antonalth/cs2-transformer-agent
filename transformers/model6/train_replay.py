@@ -61,6 +61,8 @@ def train(args, rank, world):
     teacher = None
     if args.teacher:
         weights = torch.load(args.teacher, map_location="cpu", weights_only=True)
+        if weights.get("chunk"):
+            raise ValueError("soft logit distillation requires an autoregressive planner teacher")
         if weights["dataset"] != pool.identity:
             raise ValueError("teacher and student must use the same training split")
         teacher = Teacher(weights["mode"]).cuda().eval().requires_grad_(False)

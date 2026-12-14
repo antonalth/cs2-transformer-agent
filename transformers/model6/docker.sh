@@ -4,10 +4,12 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$root/tmp_model6
 image=${M6_IMAGE:-sha256:36f9b4f8758d6a21b8f86268ef0428d442ce9955914cf974fa2244c16f507880}
-action=${1:?expected test,check,sim,build,build-loop,build-parity,loop-parity,index,alignment,baseline,overfit,replay,verify,subset,ticks64,video-cache,bake,render,bench-render,compare,evaluate,score,benchmark,pilot,bc,ddp,loop4,plan-score,teacher,perception or recovery}
+action=${1:?expected test,check,sim,build,build-loop,build-parity,loop-parity,index,alignment,baseline,overfit,replay,verify,subset,ticks64,video-cache,bake,render,bench-render,compare,evaluate,score,benchmark,pilot,bc,ddp,loop4,plan-score,teacher,perception,recovery,teacher-score,teacher-adapt or teacher-loop}
 shift
 name=model6-$action
-if [[ $action == teacher || $action == perception || $action == recovery ]]; then name=$name-${M6_GPU:?choose a free device}; fi
+case "$action" in
+    teacher|teacher-*|perception|recovery) name=$name-${M6_GPU:?choose a free device} ;;
+esac
 docker ps --filter name=model6 --format '{{.Names}} {{.Status}}'
 mkdir -p "$work/build"
 flags=(--rm --pull=never --name "$name" --network none --user "$(id -u):$(id -g)"
@@ -18,7 +20,7 @@ flags=(--rm --pull=never --name "$name" --network none --user "$(id -u):$(id -g)
        -e PYTHONPATH=/work/lib -v "$root/transformers/model6:/code/model6:ro" -w /code
        --entrypoint /usr/bin/timeout)
 case "$action" in
-    render|bench-render|pilot|bc|compare|evaluate|score|benchmark|ddp|loop4|plan-score|perception|recovery|teacher|loop-parity)
+    render|bench-render|pilot|bc|compare|evaluate|score|benchmark|ddp|loop4|plan-score|perception|recovery|teacher|teacher-score|teacher-adapt|teacher-loop|loop-parity)
         if [[ $action == ddp || $action == loop4 ]]; then
             flags+=(--gpus all --cpus=16 --memory=56g --pids-limit=1024 --shm-size=6g
                     -e NCCL_SOCKET_IFNAME=lo -e NCCL_IB_DISABLE=1)
@@ -81,6 +83,9 @@ case $action in
     evaluate) cmd=(python -um model6.evaluate /data /work "$vision" /assets/de_dust2.cs2map) ;;
     score) cmd=(python -um model6.score /work "$vision" /assets/de_dust2.cs2map) ;;
     loop4) cmd=(bash /code/model6/loop4.sh /work "$vision" /assets/de_dust2.cs2map) ;;
+    teacher-adapt) cmd=(python -um model6.teacher_adapt) ;;
+    teacher-score) cmd=(python -um model6.teacher_score) ;;
+    teacher-loop) cmd=(python -um model6.teacher_loop /work /assets/de_dust2.cs2map) ;;
     teacher) cmd=(python -um model6.teacher) ;;
     recovery) cmd=(python -um model6.recovery "$vision") ;;
     perception) cmd=(python -um model6.perception "$vision") ;;

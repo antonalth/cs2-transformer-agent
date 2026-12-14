@@ -15,7 +15,7 @@ from .policy import Policy, Config, bins, degrees, log_prob, labels, bc_loss, pr
 from .bc import scene_batch
 from .mixed import Mixed, Permutations
 from .motion import Motion
-from .teacher import Teacher, state_features
+from .teacher import Chunk, History, Teacher, state_features
 from .perception import edit, tiles
 from .recovery import Recovery
 from .plan import PlanPolicy, Planner, Queue, neutral, windows
@@ -97,6 +97,59 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(x.grad is None for x in soft))
         mutated = [x.masked_fill(~valid.flatten(0, 1)[..., None], -12) for x in soft]
         torch.testing.assert_close(ref, decoder.loss(h, actions, teacher_logits=mutated))
+
+    @torch.no_grad()
+    def test_structured_stream(self):
+        state = torch.randn(2, 14, 108)
+        state[..., -1] = torch.tensor([0., 4.])[:,None]
+        for mode in ("motion", "ego", "scene"):
+            net = Teacher(mode, chunk=True).eval()
+            history = History(net, 2, torch.float32)
+            expected = net.observe(state)
+            expected[:1, 5:] = net.observe(state[:1, 5:])
+            actual = torch.stack([history.step(s, torch.tensor([i==5, False]))
+                                  for i,s in enumerate(state.unbind(1))], 1)
+            torch.testing.assert_close(actual, expected, atol=2e-5, rtol=2e-5)
+            self.assertEqual(net.chunk.predict(actual).shape, (2,14,4,11))
+            for _ in range(54):
+                history.step(state[:,0], torch.tensor([False,False]))
+            fresh = history.step(state[:,0], torch.tensor([True,True]))
+            torch.testing.assert_close(fresh, expected[:,0], atol=2e-5, rtol=2e-5)
+
+    @torch.no_grad()
+    def test_player_attention(self):
+        state = torch.randn(2, 8, 108)
+        state[..., -1] = 0
+        players = state[..., :90].unflatten(-1,(10,9))
+        players[..., 7] = 100
+        players[0, :, 1:, 7] = 0
+        model = Teacher("scene", chunk=True, players=True)
+        h = model.observe(state)
+        self.assertTrue(h.isfinite().all())
+        players[0, :, 1:, :6] += 100
+        players[1, :, 1:] = players[1, :, 1:].flip(1)
+        torch.testing.assert_close(model.observe(state), h, atol=1e-5, rtol=1e-5)
+        stream = History(model, 2, torch.float32)
+        seq = torch.stack([stream.step(s, torch.tensor([i==0,i==0]))
+                           for i,s in enumerate(state.unbind(1))], 1)
+        torch.testing.assert_close(seq, h, atol=2e-5, rtol=2e-5)
+
+    def test_partial_terminal_controls(self):
+        h = torch.randn(2, 6, 48, requires_grad=True)
+        actions = neutral((2,6,4), "cpu")
+        mouse = torch.randn(2,6,4,2)
+        live = (torch.arange(24) < torch.tensor([[7],[13]])).view(2,6,4)
+        edit = actions.clone()
+        edit[~live] = 1
+        chunk, plan = Chunk(48), Planner(48,64)
+        loss = chunk.loss(h, mouse, actions, live)
+        other = chunk.loss(h, mouse.masked_fill(~live[...,None], 42.), edit, live)
+        torch.testing.assert_close(other, loss)
+        seq = plan.loss(h, actions, live=live)
+        torch.testing.assert_close(seq, plan.loss(h, edit, live=live))
+        (loss+seq.sum()).backward()
+        self.assertTrue(h.grad.isfinite().all())
+        self.assertEqual(h.grad[~live.any(-1)].count_nonzero(), 0)
 
     def test_recovery_causality(self):
         x = torch.randint(0, 256, (6, 240, 320, 3), dtype=torch.uint8)

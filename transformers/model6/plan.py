@@ -106,8 +106,13 @@ class Planner(nn.Module):
         logits = self.heads(z, target.flatten(0, 1))
         return logits, target, valid
 
-    def loss(self, h, actions, mask=None, teacher_logits=None):
+    def loss(self, h, actions, mask=None, teacher_logits=None, live=None):
         logits, target, valid = self.training_logits(h, actions, mask)
+        if live is not None:
+            # Each simulation lane contains a single episode followed by padding.
+            ticks = torch.arange(h.size(1), device=h.device)[:, None]*STRIDE
+            ticks = ticks + torch.arange(HORIZON, device=h.device)
+            valid = valid & (ticks < live.sum((1,2))[:, None, None])
         losses = []
         for i, l in enumerate(logits[:4]):
             a = target[..., i]

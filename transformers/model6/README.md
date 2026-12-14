@@ -24,7 +24,7 @@ The [timing audit](alignment.py) sampled 128 four-second clips from 82 training 
 
 ## Run locally
 
-From the repository root, [docker.sh](docker.sh) uses the cached PyTorch image by ID, a private temporary filesystem, no network, limited CPU and a non-root user. Only the GPU commands below expose devices. The current host has an offline dependency directory at `tmp_model6/lib`. For another machine, install [requirements-cpu.txt](requirements-cpu.txt) in a compatible PyTorch image and set `M6_IMAGE` to its ID. Rebuilding the renderer needs the pinned [cs2.c fork](https://github.com/antonalth/cs2model_cs2c_fork/tree/34045c6a4dc34ae479cfb9cdece7b332970d5fdb) source, its audit checksums and a local CUDA 12.9 toolkit. The current build targets SM 120. It expects [NVIDIA OptiX headers](https://github.com/NVIDIA/optix-dev/tree/fff65c2a7c592f1ea5f1661ad7d2381cf965f9bd) at `tmp_model6/optix-dev`. The build verifies the pinned hashes.
+From the repository root, [docker.sh](docker.sh) uses the cached PyTorch image by ID, a private temporary filesystem, no network, limited CPU and a non-root user. Only the GPU commands below expose devices. The current host has an offline dependency directory at `tmp_model6/lib`. For another machine, install [requirements-cpu.txt](requirements-cpu.txt) in a compatible PyTorch image and set `M6_IMAGE` to its ID. Rebuilding the renderer needs the pinned [cs2.c fork](https://github.com/antonalth/cs2model_cs2c_fork/tree/2d70c285ffbf5b57d974fabb62d306af188348f1) source, its audit checksums and a local CUDA 12.9 toolkit. The current build targets SM 120. It expects [NVIDIA OptiX headers](https://github.com/NVIDIA/optix-dev/tree/fff65c2a7c592f1ea5f1661ad7d2381cf965f9bd) at `tmp_model6/optix-dev`. The build verifies the pinned hashes.
 
 ```bash
 bash transformers/model6/docker.sh test
@@ -156,11 +156,11 @@ The `--mouse` evaluation compares mode, median and direction-first decoding. To 
 
 ## 250 ms plans and native closed-loop evaluation
 
-Use the [fork adapter](https://github.com/antonalth/cs2model_cs2c_fork/tree/34045c6a4dc34ae479cfb9cdece7b332970d5fdb/src/model6) in a sibling checkout at the training repository root. For a fresh install, run the following before building the renderer. The build checks the original audited files and the three added CUDA files separately.
+Use the [fork adapter](https://github.com/antonalth/cs2model_cs2c_fork/tree/2d70c285ffbf5b57d974fabb62d306af188348f1/src/model6) in a sibling checkout at the training repository root. For a fresh install, run the following before building the renderer. The build checks the original audited files and the three added CUDA files separately.
 
 ```bash
 git clone --branch codex/model6-plans https://github.com/antonalth/cs2model_cs2c_fork.git cs2.c
-git -C cs2.c switch --detach 34045c6a4dc34ae479cfb9cdece7b332970d5fdb
+git -C cs2.c switch --detach 2d70c285ffbf5b57d974fabb62d306af188348f1
 bash transformers/model6/docker.sh build
 bash transformers/model6/docker.sh build-loop
 M6_GPU=0 bash transformers/model6/docker.sh loop-parity
@@ -232,3 +232,47 @@ for model in new_masked regions distilled grid; do
     bash "$run" loop4 /work/new_base.pt "/work/$model.pt" "/work/hold-$model" --seed 18740 --batch 256 --settings p8-cool --modes 0
 done
 ```
+
+## Structured closed-loop teacher
+
+[Experiment report and limitations](../../docs/model6-teacher.md) · [Measurements](../../docs/model6-teacher-results.jsonl). Rebuild `build-loop` after updating the fork to the revision pinned above. No rendered images are needed. The map loader and native simulator still use the existing shared libraries. These commands use the same local dataset and cached image as the perception experiments. Use fresh output filenames in a host tmux session. Each single-GPU action selects one device. Use a separate log per process.
+
+```bash
+run=transformers/model6/docker.sh
+data=(/work/dust31 /work/paired_dust /work/ticks64)
+M6_GPU=0 bash "$run" teacher "${data[@]}" /work/scene6.pt --mode scene --steps 3400 --milestones 612 1700
+M6_GPU=0 bash "$run" teacher "${data[@]}" /work/repeat6.pt --mode scene --steps 3400 --limit 17136
+M6_GPU=0 bash "$run" teacher "${data[@]}" /work/direct6.pt --mode scene --steps 3400 --chunk
+M6_GPU=0 bash "$run" teacher-score "${data[@]}" /work/scene6.pt /work/repeat6.pt /work/direct6.pt --prefix-test
+```
+
+Generate training traces with the built-in controller in the controlled slot. Use the same input order for adaptation. The duel teacher used default explicit resets during collection, and the skirmish traces varied the profile. A comparison used varied duel profiles with seed base 501000. Each output file contains 6,144 episodes of at most 96 ticks. Terminal padding is masked. All action labels are separate from the state input.
+
+```bash
+for rank in 0 1 2 3; do
+    M6_GPU=$rank bash "$run" teacher-loop --batch 1024 --batches 6 --frames 24 \
+        --seed "$((401000+100*rank))" --collect "/work/native$rank.pt" &
+done
+wait
+for rank in 0 1 2 3; do
+    M6_GPU=$rank bash "$run" teacher-loop --batch 1024 --batches 6 --frames 24 \
+        --mode 1 --vary --seed "$((601000+100*rank))" --collect "/work/pairs$rank.pt" &
+done
+wait
+traces=(/work/native{0..3}.pt /work/pairs{0..3}.pt)
+M6_GPU=0 bash "$run" teacher-adapt /work/blend6.pt "${traces[@]}" --chunk --players \
+    --init /work/scene6.pt --steps 4800 --seed 6 --demos "${data[@]}"
+M6_GPU=0 bash "$run" teacher-score "${data[@]}" /work/blend6.pt
+```
+
+For the second initialization, repeat both training commands with `--seed 36` and use the corresponding scene checkpoint. For the duel-only specialist, use only the native traces, omit `--players` and `--demos`, and use 1,200 updates. For the autoregressive control, also omit `--chunk`. Direct heads have four continuous mouse outputs per axis, two categorical movement axes per tick and seven binary outputs per tick. The planner-specific `--settings` are ignored for direct checkpoints. The original pixel distillation code requires a planner with compatible logits.
+
+```bash
+for rank in 0 1 2 3; do
+    M6_GPU=$rank bash "$run" teacher-loop /work/blend6.pt --batch 1024 --mode 0 --frames 480 \
+        --seed "$((843000+rank))" --vary --output /work/duels --reference 0 7 &
+done
+wait
+```
+
+Use `--mode 1 --frames 960 --batch 512` and seed base 843200 for skirmishes, or `--mode 2 --frames 160 --batch 32` and 843400 for 5v5 openings. Use unique output paths. Mode 2 runs only the first ten seconds. `--reference 0` is the learned model alone. Diagnostic substitutions use 1 for camera, 2 for movement, 4 for buttons and 7 for the full native bot. The saved episode arrays follow the schema in the original loop section. Summaries give wins and episode counts per GPU, so sum both across ranks before dividing.

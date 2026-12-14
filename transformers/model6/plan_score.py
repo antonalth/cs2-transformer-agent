@@ -12,7 +12,7 @@ from .plan import PlanPolicy, Queue, pack
 from .policy import labels, greedy
 from .render import Renderer
 from .score import inputs
-from .teacher import Teacher
+from .teacher import Teacher, load_teacher
 
 
 def diagnose(model, name, mode, h, cue, target):
@@ -79,10 +79,7 @@ def run(args):
     flow = Motion("cuda", grid=any(m.c.grid for m in models.values()))
     teachers = {}
     for path in args.teachers:
-        data = torch.load(path, weights_only=True, map_location="cpu")
-        teacher = Teacher(data["mode"])
-        teacher.load_state_dict(data["policy"])
-        teachers[path.name] = teacher.cuda().eval()
+        teachers[path.name] = load_teacher(path)
     with Renderer(args.work/"build/libm6render.so", args.asset, "de_dust2", 64, backend="optix") as render:
         for mode, observations, mouse, keys, _ in inputs(args.snapshot, args.video, 32, args.native):
             mouse = mouse.cuda()
@@ -111,6 +108,10 @@ def run(args):
                     structured = isinstance(model, Teacher)
                     planner = structured or isinstance(model, PlanPolicy)
                     h = model.observe(observations.cuda()) if structured else torch.cat(features[name])
+                    if structured and hasattr(model, "chunk"):
+                        report(stage="validation", source=mode, model=name, commit=0, rule="chunk",
+                               **metrics(model.chunk.predict(h), mouse, target))
+                        continue
                     if args.diagnose and planner:
                         cue = None
                         if not structured and model.c.motion:
