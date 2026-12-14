@@ -1,0 +1,13 @@
+# In addition to the cached PyTorch 2.11.0 image. Use Python 3.13.
+av==16.0.1
+demoparser2==0.42.2
+numpy==2.3.2
+pandas==2.3.3
+polars[rtcompat]==1.35.2
+pyarrow==21.0.0
+scipy==1.16.1
+transformers==4.57.3
+huggingface-hub==0.36.0
+tokenizers==0.22.1
+safetensors==0.6.2
+pillow==12.1.1

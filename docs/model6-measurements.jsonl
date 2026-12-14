@@ -1,0 +1,196 @@
+{"log": "live.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6}
+{"log": "live.jsonl", "stage": "cache-parity", "batch": 1, "max_abs": 0.0}
+{"log": "live.jsonl", "stage": "live", "frames": 1, "n": 300, "fps": 99.5, "p50_ms": 9.9842, "p99_ms": 10.6349, "mode": "eager"}
+{"log": "live.jsonl", "stage": "live_sync", "mode": "eager", "batch": 1, "n": 250, "p50_ms": 9.975355002097785, "p99_ms": 13.14671961852582}
+{"log": "live.jsonl", "stage": "live", "frames": 1, "n": 300, "fps": 322.5, "p50_ms": 3.1005, "p99_ms": 3.1064, "mode": "graph"}
+{"log": "live.jsonl", "stage": "live_sync", "mode": "graph", "batch": 1, "n": 250, "p50_ms": 3.104864499618998, "p99_ms": 3.1214749074570136}
+{"log": "live.jsonl", "stage": "cache-parity", "batch": 5, "max_abs": 0.0}
+{"log": "live.jsonl", "stage": "live", "frames": 5, "n": 300, "fps": 501.5, "p50_ms": 9.8888, "p99_ms": 11.7245, "mode": "eager"}
+{"log": "live.jsonl", "stage": "live_sync", "mode": "eager", "batch": 5, "n": 250, "p50_ms": 9.900042499793926, "p99_ms": 10.901452013713422}
+{"log": "live.jsonl", "stage": "live", "frames": 5, "n": 300, "fps": 1226.4, "p50_ms": 4.0776, "p99_ms": 4.0878, "mode": "graph"}
+{"log": "live.jsonl", "stage": "live_sync", "mode": "graph", "batch": 5, "n": 250, "p50_ms": 4.085720498551382, "p99_ms": 4.097390114329755}
+{"log": "train.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6}
+{"log": "train.jsonl", "stage": "cached", "frames": 64, "n": 35, "fps": 3212.1, "p50_ms": 19.5163, "p99_ms": 30.3829, "mode": "eager"}
+{"log": "train.jsonl", "stage": "cached", "frames": 64, "n": 35, "fps": 7858.4, "p50_ms": 8.1431, "p99_ms": 8.1576, "mode": "graph"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 64, "n": 35, "fps": 2415.7, "p50_ms": 25.5289, "p99_ms": 37.638, "mode": "eager"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 64, "n": 35, "fps": 3159.7, "p50_ms": 20.2537, "p99_ms": 20.2687, "mode": "graph"}
+{"log": "train.jsonl", "stage": "cached", "frames": 256, "n": 35, "fps": 10191.9, "p50_ms": 19.7391, "p99_ms": 42.9067, "mode": "eager"}
+{"log": "train.jsonl", "stage": "cached", "frames": 256, "n": 35, "fps": 17130.7, "p50_ms": 14.9408, "p99_ms": 14.9579, "mode": "graph"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 256, "n": 35, "fps": 2978.7, "p50_ms": 85.9347, "p99_ms": 86.1279, "mode": "eager"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 256, "n": 35, "fps": 3099.5, "p50_ms": 82.5805, "p99_ms": 82.7353, "mode": "graph"}
+{"log": "train.jsonl", "stage": "cached", "frames": 512, "n": 35, "fps": 17523.3, "p50_ms": 29.2065, "p99_ms": 29.4478, "mode": "eager"}
+{"log": "train.jsonl", "stage": "cached", "frames": 512, "n": 35, "fps": 19327.9, "p50_ms": 26.486, "p99_ms": 26.6305, "mode": "graph"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 512, "n": 35, "fps": 3076.7, "p50_ms": 166.4051, "p99_ms": 166.465, "mode": "eager"}
+{"log": "train.jsonl", "stage": "rgb", "frames": 512, "n": 35, "fps": 3140.7, "p50_ms": 163.0202, "p99_ms": 163.0604, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 237.3, "p50_ms": 4.1636, "p99_ms": 4.6351, "width": 224, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 796.0, "p50_ms": 1.2555, "p99_ms": 1.2614, "width": 224, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 7547.7, "p50_ms": 4.2291, "p99_ms": 4.4497, "width": 224, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 9490.8, "p50_ms": 3.3712, "p99_ms": 3.3777, "width": 224, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 10608.4, "p50_ms": 12.0699, "p99_ms": 12.0991, "width": 224, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 11243.6, "p50_ms": 11.3999, "p99_ms": 11.447, "width": 224, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 9089.1, "p50_ms": 28.1616, "p99_ms": 28.2486, "width": 224, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 9358.3, "p50_ms": 27.3528, "p99_ms": 27.3702, "width": 224, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 240.0, "p50_ms": 4.1423, "p99_ms": 4.3991, "width": 320, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 794.1, "p50_ms": 1.259, "p99_ms": 1.2642, "width": 320, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 4625.8, "p50_ms": 6.9139, "p99_ms": 6.9868, "width": 320, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 5252.3, "p50_ms": 6.0917, "p99_ms": 6.1014, "width": 320, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 4305.0, "p50_ms": 29.7264, "p99_ms": 29.7923, "width": 320, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 4417.8, "p50_ms": 28.9711, "p99_ms": 29.0052, "width": 320, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 3759.4, "p50_ms": 68.0855, "p99_ms": 68.2621, "width": 320, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 3795.6, "p50_ms": 67.4452, "p99_ms": 67.4831, "width": 320, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 236.8, "p50_ms": 4.196, "p99_ms": 4.5486, "width": 640, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 490.6, "p50_ms": 2.0387, "p99_ms": 2.0412, "width": 640, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 956.4, "p50_ms": 33.4633, "p99_ms": 33.5342, "width": 640, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 979.2, "p50_ms": 32.6761, "p99_ms": 32.7032, "width": 640, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 850.9, "p50_ms": 150.4331, "p99_ms": 150.5246, "width": 640, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 852.1, "p50_ms": 150.2428, "p99_ms": 150.4034, "width": 640, "mode": "graph"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 854.7, "p50_ms": 299.5255, "p99_ms": 299.7032, "width": 640, "mode": "eager"}
+{"log": "vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 854.5, "p50_ms": 299.5432, "p99_ms": 299.819, "width": 640, "mode": "graph"}
+{"log": "fast_live.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6, "fast": true}
+{"log": "fast_live.jsonl", "stage": "cache-parity", "batch": 1, "max_abs": 0.0}
+{"log": "fast_live.jsonl", "stage": "live", "frames": 1, "n": 300, "fps": 118.8, "p50_ms": 8.3288, "p99_ms": 9.2826, "mode": "eager"}
+{"log": "fast_live.jsonl", "stage": "live_sync", "mode": "eager", "batch": 1, "n": 250, "p50_ms": 8.196814498660387, "p99_ms": 8.951077124875154}
+{"log": "fast_live.jsonl", "stage": "live", "frames": 1, "n": 300, "fps": 384.3, "p50_ms": 2.602, "p99_ms": 2.6062, "mode": "graph"}
+{"log": "fast_live.jsonl", "stage": "live_sync", "mode": "graph", "batch": 1, "n": 250, "p50_ms": 2.6065585007017944, "p99_ms": 2.6363777961523738}
+{"log": "fast_live.jsonl", "stage": "cache-parity", "batch": 5, "max_abs": 0.0}
+{"log": "fast_live.jsonl", "stage": "live", "frames": 5, "n": 300, "fps": 519.1, "p50_ms": 9.4437, "p99_ms": 13.0148, "mode": "eager"}
+{"log": "fast_live.jsonl", "stage": "live_sync", "mode": "eager", "batch": 5, "n": 250, "p50_ms": 9.440764999453677, "p99_ms": 15.270383280585506}
+{"log": "fast_live.jsonl", "stage": "live", "frames": 5, "n": 300, "fps": 1441.3, "p50_ms": 3.4665, "p99_ms": 3.4912, "mode": "graph"}
+{"log": "fast_live.jsonl", "stage": "live_sync", "mode": "graph", "batch": 5, "n": 250, "p50_ms": 3.4917024968308397, "p99_ms": 3.556202569816378}
+{"log": "fast_train.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6, "fast": true}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 64, "n": 35, "fps": 3714.1, "p50_ms": 16.5673, "p99_ms": 20.8744, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 64, "n": 35, "fps": 7849.6, "p50_ms": 8.1495, "p99_ms": 8.1654, "mode": "graph"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 64, "n": 35, "fps": 3083.2, "p50_ms": 19.7253, "p99_ms": 27.4599, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 64, "n": 35, "fps": 3904.9, "p50_ms": 16.3872, "p99_ms": 16.4138, "mode": "graph"}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 256, "n": 35, "fps": 14339.5, "p50_ms": 17.7004, "p99_ms": 19.8216, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 256, "n": 35, "fps": 17117.7, "p50_ms": 14.9551, "p99_ms": 14.9663, "mode": "graph"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 256, "n": 35, "fps": 4111.6, "p50_ms": 62.2623, "p99_ms": 62.3087, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 256, "n": 35, "fps": 4320.3, "p50_ms": 59.2425, "p99_ms": 59.4244, "mode": "graph"}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 512, "n": 35, "fps": 17169.4, "p50_ms": 29.2389, "p99_ms": 33.8457, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "cached", "frames": 512, "n": 35, "fps": 19357.4, "p50_ms": 26.4531, "p99_ms": 26.4769, "mode": "graph"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 512, "n": 35, "fps": 4346.4, "p50_ms": 117.7947, "p99_ms": 117.9685, "mode": "eager"}
+{"log": "fast_train.jsonl", "stage": "rgb", "frames": 512, "n": 35, "fps": 4463.4, "p50_ms": 114.707, "p99_ms": 114.7573, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "device", "name": "NVIDIA GeForce RTX 5090", "torch": "2.11.0+cu128", "seed": 6, "fast": true}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 338.2, "p50_ms": 2.9374, "p99_ms": 3.1017, "width": 224, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 1328.8, "p50_ms": 0.7526, "p99_ms": 0.7622, "width": 224, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 11916.3, "p50_ms": 2.6839, "p99_ms": 2.717, "width": 224, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 13825.0, "p50_ms": 2.3132, "p99_ms": 2.3246, "width": 224, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 14143.3, "p50_ms": 4.5229, "p99_ms": 4.5552, "width": 224, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 15362.7, "p50_ms": 4.1656, "p99_ms": 4.173, "width": 224, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 15484.6, "p50_ms": 8.266, "p99_ms": 8.2928, "width": 224, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 16268.8, "p50_ms": 7.8583, "p99_ms": 8.0467, "width": 224, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 13714.0, "p50_ms": 18.6568, "p99_ms": 18.8227, "width": 224, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 14030.6, "p50_ms": 18.2446, "p99_ms": 18.26, "width": 224, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 466.0, "p50_ms": 2.1381, "p99_ms": 2.2012, "width": 320, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 1296.6, "p50_ms": 0.771, "p99_ms": 0.7742, "width": 320, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 6537.6, "p50_ms": 4.8934, "p99_ms": 4.9324, "width": 320, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 7067.1, "p50_ms": 4.5268, "p99_ms": 4.536, "width": 320, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 7442.9, "p50_ms": 8.5968, "p99_ms": 8.6368, "width": 320, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 7722.4, "p50_ms": 8.3057, "p99_ms": 8.3204, "width": 320, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 6515.5, "p50_ms": 19.6452, "p99_ms": 19.6828, "width": 320, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 6659.4, "p50_ms": 19.2215, "p99_ms": 19.244, "width": 320, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 5762.9, "p50_ms": 44.4199, "p99_ms": 44.5014, "width": 320, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 5780.9, "p50_ms": 44.2767, "p99_ms": 44.4358, "width": 320, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 463.7, "p50_ms": 2.1521, "p99_ms": 2.1923, "width": 640, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 1, "n": 30, "fps": 708.6, "p50_ms": 1.4111, "p99_ms": 1.4141, "width": 640, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 1372.6, "p50_ms": 23.3101, "p99_ms": 23.3847, "width": 640, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 32, "n": 30, "fps": 1389.4, "p50_ms": 23.0339, "p99_ms": 23.0738, "width": 640, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 1244.3, "p50_ms": 51.4207, "p99_ms": 51.6092, "width": 640, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 64, "n": 30, "fps": 1248.2, "p50_ms": 51.2681, "p99_ms": 51.3054, "width": 640, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 1249.0, "p50_ms": 102.478, "p99_ms": 102.6532, "width": 640, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 128, "n": 30, "fps": 1248.3, "p50_ms": 102.5382, "p99_ms": 102.5868, "width": 640, "mode": "graph"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 1253.0, "p50_ms": 204.2816, "p99_ms": 204.5398, "width": 640, "mode": "eager"}
+{"log": "fast_vision.jsonl", "stage": "vision", "frames": 256, "n": 30, "fps": 1248.0, "p50_ms": 205.1461, "p99_ms": 205.3128, "width": 640, "mode": "graph"}
+{"log": "compare.jsonl", "stage": "stock", "frames": 1, "n": 20, "fps": 799.7, "p50_ms": 1.2506, "p99_ms": 1.2576, "width": 320}
+{"log": "compare.jsonl", "stage": "fused", "frames": 1, "n": 20, "fps": 1310.6, "p50_ms": 0.7624, "p99_ms": 0.7672, "width": 320}
+{"log": "compare.jsonl", "stage": "stock", "frames": 32, "n": 20, "fps": 5233.1, "p50_ms": 6.1158, "p99_ms": 6.1286, "width": 320}
+{"log": "compare.jsonl", "stage": "fused", "frames": 32, "n": 20, "fps": 7072.7, "p50_ms": 4.5235, "p99_ms": 4.5291, "width": 320}
+{"log": "compare.jsonl", "stage": "stock", "frames": 64, "n": 20, "fps": 5284.1, "p50_ms": 12.1098, "p99_ms": 12.1934, "width": 320}
+{"log": "compare.jsonl", "stage": "fused", "frames": 64, "n": 20, "fps": 7705.8, "p50_ms": 8.3313, "p99_ms": 8.3538, "width": 320}
+{"log": "compare.jsonl", "stage": "stock", "frames": 128, "n": 20, "fps": 4392.9, "p50_ms": 29.1338, "p99_ms": 29.1716, "width": 320}
+{"log": "compare.jsonl", "stage": "fused", "frames": 128, "n": 20, "fps": 6622.2, "p50_ms": 19.3295, "p99_ms": 19.3606, "width": 320}
+{"log": "compare.jsonl", "stage": "stock", "frames": 1, "n": 20, "fps": 801.8, "p50_ms": 1.2475, "p99_ms": 1.2513, "width": 224}
+{"log": "compare.jsonl", "stage": "fused", "frames": 1, "n": 20, "fps": 1308.6, "p50_ms": 0.7639, "p99_ms": 0.768, "width": 224}
+{"log": "compare.jsonl", "stage": "stock", "frames": 32, "n": 20, "fps": 9426.1, "p50_ms": 3.3945, "p99_ms": 3.3977, "width": 224}
+{"log": "compare.jsonl", "stage": "fused", "frames": 32, "n": 20, "fps": 13773.6, "p50_ms": 2.3234, "p99_ms": 2.3294, "width": 224}
+{"log": "compare.jsonl", "stage": "stock", "frames": 64, "n": 20, "fps": 10938.7, "p50_ms": 5.8472, "p99_ms": 5.8597, "width": 224}
+{"log": "compare.jsonl", "stage": "fused", "frames": 64, "n": 20, "fps": 15344.8, "p50_ms": 4.1687, "p99_ms": 4.1816, "width": 224}
+{"log": "compare.jsonl", "stage": "stock", "frames": 128, "n": 20, "fps": 11261.6, "p50_ms": 11.3536, "p99_ms": 11.4689, "width": 224}
+{"log": "compare.jsonl", "stage": "fused", "frames": 128, "n": 20, "fps": 16154.7, "p50_ms": 7.9227, "p99_ms": 7.9661, "width": 224}
+{"log": "compare.jsonl", "stage": "stock", "frames": 1, "n": 20, "fps": 486.4, "p50_ms": 2.0554, "p99_ms": 2.0616, "width": 640}
+{"log": "compare.jsonl", "stage": "fused", "frames": 1, "n": 20, "fps": 720.7, "p50_ms": 1.3875, "p99_ms": 1.3926, "width": 640}
+{"log": "compare.jsonl", "stage": "stock", "frames": 32, "n": 20, "fps": 976.8, "p50_ms": 32.746, "p99_ms": 32.9438, "width": 640}
+{"log": "compare.jsonl", "stage": "fused", "frames": 32, "n": 20, "fps": 1389.8, "p50_ms": 23.0318, "p99_ms": 23.0887, "width": 640}
+{"log": "compare.jsonl", "stage": "stock", "frames": 64, "n": 20, "fps": 858.1, "p50_ms": 74.582, "p99_ms": 74.601, "width": 640}
+{"log": "compare.jsonl", "stage": "fused", "frames": 64, "n": 20, "fps": 1246.6, "p50_ms": 51.3423, "p99_ms": 51.3696, "width": 640}
+{"log": "compare.jsonl", "stage": "stock", "frames": 128, "n": 20, "fps": 850.9, "p50_ms": 150.42, "p99_ms": 150.6041, "width": 640}
+{"log": "compare.jsonl", "stage": "fused", "frames": 128, "n": 20, "fps": 1244.0, "p50_ms": 102.896, "p99_ms": 102.9877, "width": 640}
+{"log": "render_native.jsonl", "stage": "quality", "backend": "native", "standalone": true, "n": 128, "player_frames": 47, "mean": 116.99457550048828, "std": 44.6057014465332, "mae": 0.0, "psnr_db": null, "exact": true}
+{"log": "render_native.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 2443.0, "p50_ms": 0.4147, "p99_ms": 0.8415, "backend": "native", "width": 160}
+{"log": "render_native.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 14879.6, "p50_ms": 1.0557, "p99_ms": 1.6191, "backend": "native", "width": 160}
+{"log": "render_native.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 22448.5, "p50_ms": 2.7828, "p99_ms": 3.4311, "backend": "native", "width": 160}
+{"log": "render_native.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 25104.2, "p50_ms": 5.0816, "p99_ms": 5.5795, "backend": "native", "width": 160}
+{"log": "render_native.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 2261.5, "p50_ms": 0.4393, "p99_ms": 0.8461, "backend": "native", "width": 320}
+{"log": "render_native.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 6720.9, "p50_ms": 2.3869, "p99_ms": 2.7512, "backend": "native", "width": 320}
+{"log": "render_native.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 7837.9, "p50_ms": 8.1692, "p99_ms": 8.7024, "backend": "native", "width": 320}
+{"log": "render_native.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 8080.7, "p50_ms": 15.7512, "p99_ms": 16.431, "backend": "native", "width": 320}
+{"log": "render_native.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 1465.4, "p50_ms": 0.6508, "p99_ms": 0.9093, "backend": "native", "width": 640}
+{"log": "render_native.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 2187.9, "p50_ms": 7.3416, "p99_ms": 8.0943, "backend": "native", "width": 640}
+{"log": "render_native.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 2277.3, "p50_ms": 28.0596, "p99_ms": 29.3326, "backend": "native", "width": 640}
+{"log": "render_native.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 2294.4, "p50_ms": 55.8113, "p99_ms": 58.2118, "backend": "native", "width": 640}
+{"log": "render_cuda.jsonl", "stage": "quality", "backend": "cuda", "standalone": true, "n": 128, "player_frames": 47, "mean": 116.9975814819336, "std": 44.604766845703125, "mae": 0.044519927352666855, "psnr_db": 42.951600764670445, "exact": false}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 2078.9, "p50_ms": 0.4846, "p99_ms": 0.7998, "backend": "cuda", "width": 160}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 14837.1, "p50_ms": 1.028, "p99_ms": 1.5315, "backend": "cuda", "width": 160}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 32658.6, "p50_ms": 1.9089, "p99_ms": 2.5773, "backend": "cuda", "width": 160}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 44489.4, "p50_ms": 2.8017, "p99_ms": 3.3462, "backend": "cuda", "width": 160}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 1843.5, "p50_ms": 0.5696, "p99_ms": 0.7186, "backend": "cuda", "width": 320}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 9879.7, "p50_ms": 1.5642, "p99_ms": 2.3287, "backend": "cuda", "width": 320}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 15615.1, "p50_ms": 3.9592, "p99_ms": 4.8906, "backend": "cuda", "width": 320}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 17860.5, "p50_ms": 7.0507, "p99_ms": 8.0276, "backend": "cuda", "width": 320}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 1444.6, "p50_ms": 0.7035, "p99_ms": 0.8493, "backend": "cuda", "width": 640}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 4614.3, "p50_ms": 3.4278, "p99_ms": 4.0111, "backend": "cuda", "width": 640}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 5517.4, "p50_ms": 11.5526, "p99_ms": 12.2391, "backend": "cuda", "width": 640}
+{"log": "render_cuda.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 5800.5, "p50_ms": 21.9851, "p99_ms": 22.8104, "backend": "cuda", "width": 640}
+{"log": "render_optix.jsonl", "stage": "quality", "backend": "optix", "standalone": true, "n": 128, "player_frames": 47, "mean": 116.98368072509766, "std": 44.607608795166016, "mae": 0.08204576373100281, "psnr_db": 41.86146403138257, "exact": false}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 3425.8, "p50_ms": 0.2929, "p99_ms": 0.3559, "backend": "optix", "width": 160}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 31895.1, "p50_ms": 0.4881, "p99_ms": 0.6385, "backend": "optix", "width": 160}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 73570.2, "p50_ms": 0.8438, "p99_ms": 1.0639, "backend": "optix", "width": 160}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 100337.2, "p50_ms": 1.2797, "p99_ms": 1.4197, "backend": "optix", "width": 160}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 3299.6, "p50_ms": 0.3004, "p99_ms": 0.3594, "backend": "optix", "width": 320}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 21353.9, "p50_ms": 0.7342, "p99_ms": 0.883, "backend": "optix", "width": 320}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 36183.0, "p50_ms": 1.7574, "p99_ms": 1.8795, "backend": "optix", "width": 320}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 41816.5, "p50_ms": 3.0677, "p99_ms": 3.1656, "backend": "optix", "width": 320}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 1, "n": 30, "fps": 2793.3, "p50_ms": 0.3501, "p99_ms": 0.4265, "backend": "optix", "width": 640}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 16, "n": 30, "fps": 10409.2, "p50_ms": 1.52, "p99_ms": 1.6968, "backend": "optix", "width": 640}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 64, "n": 30, "fps": 13074.3, "p50_ms": 4.8852, "p99_ms": 5.0303, "backend": "optix", "width": 640}
+{"log": "render_optix.jsonl", "stage": "render", "frames": 128, "n": 30, "fps": 13697.1, "p50_ms": 9.3576, "p99_ms": 9.5135, "backend": "optix", "width": 640}
+{"log": "sustained.log", "stage": "quality", "backend": "optix", "standalone": true, "n": 128, "player_frames": 47, "mean": 116.98368072509766, "std": 44.607608795166016, "mae": 0.08204576373100281, "psnr_db": 41.86146403138257, "exact": false}
+{"log": "sustained.log", "stage": "render", "frames": 64, "n": 300, "fps": 36585.5, "p50_ms": 1.744, "p99_ms": 1.9021, "backend": "optix", "width": 320}
+{"log": "sustained.log", "stage": "render", "frames": 128, "n": 300, "fps": 42319.3, "p50_ms": 3.0259, "p99_ms": 3.1554, "backend": "optix", "width": 320}
+{"log": "sustained.log", "stage": "render", "frames": 256, "n": 300, "fps": 46203.6, "p50_ms": 5.5372, "p99_ms": 5.6982, "backend": "optix", "width": 320}
+{"log": "sustained.log", "stage": "render", "frames": 512, "n": 300, "fps": 48364.5, "p50_ms": 10.5806, "p99_ms": 10.7792, "backend": "optix", "width": 320}
+{"log": "views.log", "samples": 140, "backend": "optix", "edge_by_offset": [0.21051166951656342, 0.2357885092496872, 0.28236129879951477, 0.3350329101085663, 0.39886847138404846, 0.5557332634925842, 0.442716121673584, 0.3433283269405365, 0.25935906171798706], "best_offset": 1, "shuffled_edge": -0.00041251140646636486, "matched_cosine": 0.8296676874160767, "shuffled_cosine": 0.5511428713798523, "correct_top1": 135}
+{"log": "bc_native.log", "stage": "replay_bc", "backend": "native", "world": 1, "stock": false, "graph": true, "frames": 256, "steps": 60, "warmup": 12, "fps": 3254.374859758991, "seconds": 4.7198004722595215, "first": 6.420379638671875, "last": 6.720491409301758, "mean": 6.408321857452393, "max_grad_norm": 11.725322723388672}
+{"log": "bc_cuda.log", "stage": "replay_bc", "backend": "cuda", "world": 1, "stock": false, "graph": true, "frames": 256, "steps": 60, "warmup": 12, "fps": 4155.739495042682, "seconds": 3.6960930824279785, "first": 6.420127868652344, "last": 6.720513343811035, "mean": 6.40828800201416, "max_grad_norm": 11.72571849822998}
+{"log": "bc_stock.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": true, "graph": false, "frames": 256, "steps": 60, "warmup": 12, "fps": 3400.6570610371523, "seconds": 4.5167741775512695, "first": 6.420045852661133, "last": 6.720813751220703, "mean": 6.408290863037109, "max_grad_norm": 11.728943824768066}
+{"log": "bc_optix.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 256, "steps": 60, "warmup": 12, "fps": 4721.859259158278, "seconds": 3.252955913543701, "first": 6.420045852661133, "last": 6.720720291137695, "mean": 6.408283710479736, "max_grad_norm": 11.728206634521484}
+{"log": "final_bc.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 256, "steps": 60, "warmup": 12, "fps": 4713.053126992821, "seconds": 3.2590339183807373, "first": 6.420045852661133, "last": 6.720425605773926, "mean": 6.408241271972656, "max_grad_norm": 11.729063034057617}
+{"log": "bs4.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 256, "steps": 80, "warmup": 12, "fps": 4718.919248294062, "seconds": 4.339976787567139, "first": 6.420045852661133, "last": 6.564614295959473, "mean": 6.359444618225098, "max_grad_norm": 12.888341903686523}
+{"log": "bs8.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 512, "steps": 80, "warmup": 12, "fps": 4944.723779524658, "seconds": 8.283576965332031, "first": 6.790231227874756, "last": 6.066503524780273, "mean": 6.2710795402526855, "max_grad_norm": 9.74321174621582}
+{"log": "bs16.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 1024, "steps": 80, "warmup": 12, "fps": 5103.6000629310165, "seconds": 16.051414489746094, "first": 6.6572160720825195, "last": 5.197181701660156, "mean": 6.175161838531494, "max_grad_norm": 7.119102954864502}
+{"log": "bs32.log", "stage": "replay_bc", "backend": "optix", "world": 1, "stock": false, "graph": true, "frames": 2048, "steps": 80, "warmup": 12, "fps": 5278.288410701402, "seconds": 31.04036521911621, "first": 6.5011444091796875, "last": 6.487052917480469, "mean": 6.146127223968506, "max_grad_norm": 6.929450988769531}
+{"log": "ddp_verified.log", "stage": "replay_bc", "backend": "optix", "world": 4, "stock": false, "graph": true, "frames": 2048, "steps": 80, "warmup": 12, "fps": 18852.132517235346, "seconds": 8.690793991088867, "first": 6.501904010772705, "last": 6.4877519607543945, "mean": 6.146272659301758, "max_grad_norm": 6.965311050415039}
+{"log": "ddp_pilot.log", "stage": "replay_bc", "backend": "optix", "world": 4, "stock": false, "graph": true, "frames": 2048, "steps": 600, "warmup": 12, "fps": 18925.58981311686, "seconds": 64.92796325683594, "first": 6.501916885375977, "last": 5.51209020614624, "mean": 5.844359874725342, "max_grad_norm": 7.279850482940674}
+{"log": "dev0.log", "stage": "dev_sample", "clips": 64, "offset": 0}
+{"log": "dev0.log", "stage": "dev_sample", "clips": 64, "offset": 0}
+{"log": "dev0.log", "stage": "movement_controls", "noop": 0.1634911745786667, "slots": 15903, "previous": 0.8275797367095947}
+{"log": "dev0.log", "stage": "dev", "mode": "render", "heads": [2.2274928092956543, 1.3888108730316162, 0.9306319952011108, 0.7429019808769226, 0.1519610583782196], "total": 5.441798686981201, "movement": 0.4175313115119934}
+{"log": "dev0.log", "stage": "dev", "mode": "recording", "heads": [2.297128677368164, 1.4259529113769531, 1.0540415048599243, 0.8496975898742676, 0.16156406700611115], "total": 5.788384914398193, "movement": 0.2875558137893677}
+{"log": "dev0.log", "stage": "dev", "mode": "frequency", "heads": [2.3674869537353516, 1.8628895282745361, 1.0521036386489868, 0.9384930729866028, 0.16739529371261597], "total": 6.388368606567383, "movement": 0.1634911745786667}
+{"log": "dev1.log", "stage": "dev_sample", "clips": 64, "offset": 1}
+{"log": "dev1.log", "stage": "dev_sample", "clips": 64, "offset": 1}
+{"log": "dev1.log", "stage": "movement_controls", "noop": 0.1634911745786667, "slots": 15903, "previous": 0.8275797367095947}
+{"log": "dev1.log", "stage": "dev", "mode": "render", "heads": [2.2274928092956543, 1.3888108730316162, 0.9306319952011108, 0.7429019808769226, 0.1519610583782196], "total": 5.441798686981201, "movement": 0.4175313115119934}
+{"log": "dev1.log", "stage": "dev", "mode": "recording", "heads": [2.2825968265533447, 1.4198989868164062, 1.0522854328155518, 0.8474444150924683, 0.1616053283214569], "total": 5.76383113861084, "movement": 0.2915802001953125}
+{"log": "dev1.log", "stage": "dev", "mode": "frequency", "heads": [2.3674869537353516, 1.8628895282745361, 1.0521036386489868, 0.9384930729866028, 0.16739529371261597], "total": 6.388368606567383, "movement": 0.1634911745786667}
