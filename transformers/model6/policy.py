@@ -8,7 +8,7 @@ import torch.nn.functional as F
 
 from .data import BUTTONS
 from .mouse import HEADS, decode, gated
-from .motion import DIM as MOTION_DIM
+from .motion import DIM as MOTION_DIM, GRID_DIM
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,12 @@ class Config:
     history: bool = False
     mouse_head: str = "flat"
     motion: bool = False
+    regions: bool = False
+    grid: bool = False
+
+    @property
+    def motion_dim(self):
+        return GRID_DIM if self.grid else MOTION_DIM
 
     @property
     def dim(self):
@@ -93,6 +99,29 @@ def previous_actions(actions, dropout=0.):
     return h
 
 
+class RegionalRead(nn.Module):
+    """Each frame's temporal decision can look back at 12 independent 5x5 tiles."""
+    def __init__(self, c):
+        super().__init__()
+        if c.patches != 300:
+            raise ValueError("regional read expects 15x20 patches")
+        self.q = nn.Linear(c.width, 12*128)
+        self.kv = nn.Linear(c.feature_dim, 256)
+        self.out = nn.Linear(12*128, c.width, bias=False)
+
+    def read(self, h, patches):
+        n = len(h)
+        # 3 rows, 4 columns. Two attention heads within each tile.
+        q = self.q(h).view(n, 12, 2, 1, 64)
+        kv = self.kv(patches).view(n, 3, 5, 4, 5, 2, 2, 64)
+        k, v = kv.transpose(2, 3).reshape(n, 12, 25, 2, 2, 64).unbind(3)
+        weights = (q * k.transpose(2, 3)).sum(-1).mul(.125).softmax(-1)
+        return (weights[..., None] * v.transpose(2, 3)).sum(-2).flatten(2)
+
+    def forward(self, h, patches):
+        return self.out(self.read(h.flatten(0, 1), patches).flatten(1)).reshape_as(h)
+
+
 class Policy(nn.Module):
     def __init__(self, c=Config()):
         super().__init__()
@@ -121,9 +150,14 @@ class Policy(nn.Module):
         self.register_buffer("freq", 10000 ** (-torch.arange(0, c.dim, 2).float()/c.dim))
         if c.history:
             self.history_proj = nn.Linear(HISTORY_DIM, c.width, bias=False)
+        if c.grid and not c.motion:
+            raise ValueError("the motion grid requires motion inputs")
         if c.motion:
-            self.motion_proj = nn.Sequential(nn.Linear(MOTION_DIM, 128, bias=False), nn.SiLU(),
-                                             nn.Linear(128, c.width, bias=False))
+            hidden = 384 if c.grid else 128
+            self.motion_proj = nn.Sequential(nn.Linear(c.motion_dim, hidden, bias=False), nn.SiLU(),
+                                             nn.Linear(hidden, c.width, bias=False))
+        if c.regions:
+            self.regions = RegionalRead(c)
 
     def new_cache(self, batch, dtype=None):
         dev = self.queries.device
@@ -188,8 +222,10 @@ class Policy(nn.Module):
         if cache is not None:
             counter.add_(1)
         h = self.final(x[:, 3::4])
+        if self.c.regions:
+            h = h + self.regions(h, f)
         if self.c.motion:
-            if motion is None or motion.shape != (b, t, MOTION_DIM):
+            if motion is None or motion.shape != (b, t, self.c.motion_dim):
                 raise ValueError("motion features required for each observation")
             h = h + self.motion_proj(motion)
         elif motion is not None:

@@ -157,7 +157,8 @@ def run(args):
         policy.load_state_dict(data["policy"])
         models[str(path)] = policy.cuda().eval()
         del data
-    flow = Motion("cuda") if any(p.c.motion for p in models.values()) else None
+    grid = any(p.c.grid for p in models.values())
+    flow = Motion("cuda", grid=grid) if any(p.c.motion for p in models.values()) else None
     with Renderer(args.work / "build/libm6render.so", args.asset, "de_dust2", 64, backend="optix") as render:
         for mode, observations, mouse, keys, matches in inputs(args.snapshot, args.video, args.clips):
             target = labels(mouse.cuda(), keys.cuda())
@@ -173,7 +174,7 @@ def run(args):
                 del patches
                 cue = torch.stack(cues) if flow else None
                 for name, model in models.items():
-                    motion = cue if model.c.motion else None
+                    motion = cue[..., -model.c.motion_dim:] if model.c.motion else None
                     actions = tuple(y[part] for y in target)
                     if args.mouse:
                         with torch.autocast("cuda", dtype=torch.bfloat16):

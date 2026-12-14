@@ -1,5 +1,6 @@
 """Short, fixed-shape CUDA cloning runs from cached scenes, including optional DDP."""
 import argparse
+import hashlib
 from contextlib import nullcontext
 from dataclasses import asdict
 import tempfile
@@ -17,9 +18,10 @@ from .benchmark import report
 from .fast import Vision, capture, step
 from .mixed import Mixed
 from .mouse import HEADS
-from .motion import Motion, DIM as MOTION_DIM
+from .motion import Motion
 from .policy import Config, Policy, labels, previous_actions
-from .plan import PlanPolicy
+from .plan import PlanPolicy, pack
+from .teacher import Teacher
 from .render import BACKENDS, Renderer
 
 
@@ -35,7 +37,8 @@ def train(args, rank, world):
         from .vision import FrozenSmall
         encode = FrozenSmall(source)
     cls = PlanPolicy if args.ticks64 else Policy
-    policy = cls(Config(history=args.history, mouse_head=args.mouse_head, motion=args.motion)).cuda()
+    policy = cls(Config(history=args.history, mouse_head=args.mouse_head, motion=args.motion,
+                        regions=args.regions, grid=args.grid)).cuda()
     model = (DistributedDataParallel(policy, device_ids=[rank], static_graph=True, gradient_as_bucket_view=True)
              if world > 1 else policy)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, fused=True, capturable=True)
@@ -55,10 +58,22 @@ def train(args, rank, world):
         run["plan_ticks"] = 16
         if args.plan_mask:
             run["plan_mask"] = args.plan_mask
+    teacher = None
+    if args.teacher:
+        weights = torch.load(args.teacher, map_location="cpu", weights_only=True)
+        if weights["dataset"] != pool.identity:
+            raise ValueError("teacher and student must use the same training split")
+        teacher = Teacher(weights["mode"]).cuda().eval().requires_grad_(False)
+        teacher.load_state_dict(weights["policy"])
+        del weights
+        teacher_input = torch.empty((b, t, 108), device="cuda")
+        run["teacher_sha256"] = hashlib.sha256(args.teacher.read_bytes()).hexdigest()
     if args.resume:
         checkpoint = torch.load(args.resume, weights_only=True, map_location="cpu")
         checkpoint["run"]["config"].setdefault("mouse_head", "flat")
         checkpoint["run"]["config"].setdefault("motion", False)
+        checkpoint["run"]["config"].setdefault("regions", False)
+        checkpoint["run"]["config"].setdefault("grid", False)
         if run != checkpoint["run"]:
             raise ValueError("resume requires the same dataset, policy and batch settings")
         policy.load_state_dict(checkpoint["policy"])
@@ -73,8 +88,8 @@ def train(args, rank, world):
     slots = 4 if args.ticks64 else 2
     mouse = torch.empty((b, t, slots, 2), device="cuda")
     keys = torch.empty((b, t, slots, 11), device="cuda", dtype=torch.bool)
-    flow = Motion("cuda") if args.motion else None
-    motion = torch.empty((b, t, MOTION_DIM), device="cuda") if flow else None
+    flow = Motion("cuda", grid=args.grid) if args.motion else None
+    motion = torch.empty((b, t, policy.c.motion_dim), device="cuda") if flow else None
 
     def vision():
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -91,15 +106,23 @@ def train(args, rank, world):
         previous = previous_actions(targets).masked_fill(history_mask, 0) if args.history else None
         if args.plan_mask:
             previous = history_mask
+        soft = None
+        if teacher is not None:
+            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+                summary = teacher.observe(teacher_input)
+                soft = teacher.planner.training_logits(summary, pack(targets), previous)[0]
         return step(model, optimizer, features, audio, present, targets, previous,
-                    args.mouse_zero_weight, motion, bool(args.ticks64))
+                    args.mouse_zero_weight, motion, bool(args.ticks64), soft)
 
     renderer = (Renderer(args.work / "build/libm6render.so", args.asset, args.map, t, backend=args.backend)
                 if args.real < b else nullcontext())
     with renderer as render:
         def iteration(encoder, learn, index):
             if pool:
-                states, videos, moves, buttons = pool.get(index)
+                states, videos, moves, buttons = pool.get(index, include_video_states=teacher is not None)
+                if teacher is not None:
+                    teacher_input.copy_(states, non_blocking=True)
+                    states = states[:b-args.real]
             else:
                 items, _ = next(batches)
                 states, _, _, moves, buttons = [x[rank*b:(rank+1)*b] for x in items]
@@ -156,7 +179,8 @@ def train(args, rank, world):
             loss = rows[:, :-1].sum(-1)
             report(stage="replay_bc", real=args.real, history=args.history, completed=completed,
                    plan_ticks=run.get("plan_ticks", 0),
-                   plan_mask=args.plan_mask,
+                   plan_mask=args.plan_mask, regions=args.regions, grid=args.grid,
+                   teacher=teacher.mode if teacher else None,
                    parameters=sum(p.numel() for p in policy.parameters()), backend=args.backend,
                    mouse_head=args.mouse_head, motion=args.motion, mouse_zero_weight=args.mouse_zero_weight,
                    world=world, stock=args.stock,
@@ -198,11 +222,18 @@ if __name__ == "__main__":
     p.add_argument("--history", action="store_true")
     p.add_argument("--mouse-head", choices=HEADS, default="flat")
     p.add_argument("--motion", action="store_true", help="use past-to-current RGB displacement at the output")
+    p.add_argument("--regions", action="store_true", help="query 12 ViT regions after temporal attention")
+    p.add_argument("--grid", action="store_true", help="include local motion from 54 overlapping crops")
+    p.add_argument("--teacher", type=Path, help="distill a structured teacher with 50% soft targets")
     p.add_argument("--history-dropout", type=float, default=.5)
     p.add_argument("--mouse-zero-weight", type=float, default=1.,
                    help="relative CE weight for each axis's central mouse bin")
     p.add_argument("--resume", type=Path)
     args = p.parse_args()
+    if args.grid and not args.motion:
+        p.error("--grid requires --motion")
+    if args.teacher and not args.ticks64:
+        p.error("--teacher requires --ticks64")
     if not 0 <= args.plan_mask <= 1 or args.plan_mask and not args.ticks64:
         p.error("--plan-mask requires --ticks64 and a probability in [0,1]")
     if args.ticks64 and (not args.snapshot or args.history or args.mouse_head != "flat" or args.mouse_zero_weight != 1.):

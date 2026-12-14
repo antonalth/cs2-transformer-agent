@@ -4,9 +4,10 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$root/tmp_model6
 image=${M6_IMAGE:-sha256:36f9b4f8758d6a21b8f86268ef0428d442ce9955914cf974fa2244c16f507880}
-action=${1:?expected test,check,sim,build,build-loop,build-parity,loop-parity,index,alignment,baseline,overfit,replay,verify,subset,ticks64,video-cache,bake,render,bench-render,compare,evaluate,score,benchmark,pilot,bc,ddp,loop4 or plan-score}
+action=${1:?expected test,check,sim,build,build-loop,build-parity,loop-parity,index,alignment,baseline,overfit,replay,verify,subset,ticks64,video-cache,bake,render,bench-render,compare,evaluate,score,benchmark,pilot,bc,ddp,loop4,plan-score,teacher,perception or recovery}
 shift
 name=model6-$action
+if [[ $action == teacher || $action == perception || $action == recovery ]]; then name=$name-${M6_GPU:?choose a free device}; fi
 docker ps --filter name=model6 --format '{{.Names}} {{.Status}}'
 mkdir -p "$work/build"
 flags=(--rm --pull=never --name "$name" --network none --user "$(id -u):$(id -g)"
@@ -17,7 +18,7 @@ flags=(--rm --pull=never --name "$name" --network none --user "$(id -u):$(id -g)
        -e PYTHONPATH=/work/lib -v "$root/transformers/model6:/code/model6:ro" -w /code
        --entrypoint /usr/bin/timeout)
 case "$action" in
-    render|bench-render|pilot|bc|compare|evaluate|score|benchmark|ddp|loop4|plan-score|loop-parity)
+    render|bench-render|pilot|bc|compare|evaluate|score|benchmark|ddp|loop4|plan-score|perception|recovery|teacher|loop-parity)
         if [[ $action == ddp || $action == loop4 ]]; then
             flags+=(--gpus all --cpus=16 --memory=56g --pids-limit=1024 --shm-size=6g
                     -e NCCL_SOCKET_IFNAME=lo -e NCCL_IB_DISABLE=1)
@@ -35,7 +36,7 @@ if [[ $action == sim || $action == build || $action == build-loop || $action == 
 else
     flags+=(-v "$work:/work" -v "${M6_DATA:-/mnt/trainingdata/dataset0}:/data:ro")
 fi
-if [[ $action =~ ^(overfit|pilot|compare|evaluate|score|benchmark|bc|ddp|loop4|plan-score)$ ]]; then
+if [[ $action =~ ^(overfit|pilot|compare|evaluate|score|benchmark|bc|ddp|loop4|plan-score|perception|recovery)$ ]]; then
     flags+=(-v "$root/cache/hf/hub/models--facebook--dinov3-vits16-pretrain-lvd1689m:/vision:ro")
     vision=/vision/snapshots/114c1379950215c8b35dfcd4e90a5c251dde0d32
 fi
@@ -80,6 +81,9 @@ case $action in
     evaluate) cmd=(python -um model6.evaluate /data /work "$vision" /assets/de_dust2.cs2map) ;;
     score) cmd=(python -um model6.score /work "$vision" /assets/de_dust2.cs2map) ;;
     loop4) cmd=(bash /code/model6/loop4.sh /work "$vision" /assets/de_dust2.cs2map) ;;
+    teacher) cmd=(python -um model6.teacher) ;;
+    recovery) cmd=(python -um model6.recovery "$vision") ;;
+    perception) cmd=(python -um model6.perception "$vision") ;;
     plan-score) cmd=(python -um model6.plan_score /work "$vision" /assets/de_dust2.cs2map) ;;
     bc) cmd=(python -um model6.train_replay /work "$vision" /assets/de_dust2.cs2map) ;;
     ddp) cmd=(python -um torch.distributed.run --master-addr=127.0.0.1 --master-port=29473 --nproc-per-node=4

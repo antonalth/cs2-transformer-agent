@@ -12,6 +12,22 @@ from .plan import PlanPolicy, Queue, pack
 from .policy import labels, greedy
 from .render import Renderer
 from .score import inputs
+from .teacher import Teacher
+
+
+def diagnose(model, name, mode, h, cue, target):
+    """Permute whole clips, preserving temporal order and internal motion statistics."""
+    variants = {"intact": h, "all_shuffled": h.roll(1, 0)}
+    if cue is not None:
+        visual = h-cue
+        variants.update(patches_shuffled=visual.roll(1, 0)+cue, flow_shuffled=visual+cue.roll(1, 0))
+    for perturb, features in variants.items():
+        for masked in (False, True):
+            mask = torch.ones((*h.shape[:2], 1), device=h.device, dtype=torch.bool) if masked else None
+            losses = model.planner.loss(features, target, mask)
+            report(stage="ablation", source=mode, model=name, inputs=perturb, idle=masked,
+                   total=losses.sum().item(), mouse=losses[:2].sum().item(),
+                   move=losses[2:4].sum().item(), buttons=losses[4].item())
 
 
 def rollout(model, features, commit, rule):
@@ -59,13 +75,20 @@ def run(args):
     from transformers import AutoModel
     from .vision import FrozenSmall
     vision = FrozenSmall(AutoModel.from_pretrained(args.vision, local_files_only=True).cuda().eval())
-    flow = Motion("cuda")
     models = {path.name: load(path) for path in args.checkpoints}
+    flow = Motion("cuda", grid=any(m.c.grid for m in models.values()))
+    teachers = {}
+    for path in args.teachers:
+        data = torch.load(path, weights_only=True, map_location="cpu")
+        teacher = Teacher(data["mode"])
+        teacher.load_state_dict(data["policy"])
+        teachers[path.name] = teacher.cuda().eval()
     with Renderer(args.work/"build/libm6render.so", args.asset, "de_dust2", 64, backend="optix") as render:
         for mode, observations, mouse, keys, _ in inputs(args.snapshot, args.video, 32, args.native):
             mouse = mouse.cuda()
             target = pack(labels(mouse, keys.cuda()))
             features = {key: [] for key in models}
+            cues_all = []
             for start in range(0, len(mouse), 16):
                 patches, cues = [], []
                 for row in observations[start:start+16]:
@@ -73,19 +96,30 @@ def run(args):
                     patches.append(vision(rgb))
                     cues.append(flow.clip(rgb))
                 x = torch.stack(patches)
+                cues_all.append(torch.stack(cues))
                 audio = x.new_zeros(*x.shape[:2], 2, 1500)
                 present = torch.zeros(x.shape[:2], dtype=torch.bool, device=x.device)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
                     for name, model in models.items():
-                        h = model.observe(x, audio, present, motion=torch.stack(cues) if model.c.motion else None)
+                        motion = cues_all[-1][..., -model.c.motion_dim:] if model.c.motion else None
+                        h = model.observe(x, audio, present, motion=motion)
                         features[name].append(h)
-            for name, model in models.items():
-                h = torch.cat(features[name])
+            # The same local states and labels back both local sources. Score them only once.
+            active = models if mode == "local_video" else {**models, **teachers}
+            for name, model in active.items():
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    for rule in (("median", "sample", "cool") if isinstance(model, PlanPolicy) else ("median", "sample")):
-                        for commit in ((0, 8) if isinstance(model, PlanPolicy) else (0,)):
+                    structured = isinstance(model, Teacher)
+                    planner = structured or isinstance(model, PlanPolicy)
+                    h = model.observe(observations.cuda()) if structured else torch.cat(features[name])
+                    if args.diagnose and planner:
+                        cue = None
+                        if not structured and model.c.motion:
+                            cue = model.motion_proj(torch.cat(cues_all)[..., -model.c.motion_dim:])
+                        diagnose(model, name, mode, h, cue, target)
+                    for rule in (("median", "sample", "cool") if planner else ("median", "sample")):
+                        for commit in ((0, 8) if planner else (0,)):
                             torch.manual_seed(6210)
-                            if isinstance(model, PlanPolicy):
+                            if planner:
                                 pred = rollout(model, h, commit, rule)
                             else:
                                 actions = (model.actions(h, sample=True)[0] if rule == "sample" else
@@ -100,5 +134,7 @@ if __name__ == "__main__":
     for key in ("work","vision","asset","snapshot","video","native"):
         p.add_argument(key, type=Path)
     p.add_argument("checkpoints", type=Path, nargs="+")
+    p.add_argument("--teachers", type=Path, nargs="+", default=[])
+    p.add_argument("--diagnose", action="store_true")
     with torch.cuda.stream(torch.cuda.Stream()):
         run(p.parse_args())

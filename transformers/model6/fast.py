@@ -33,11 +33,12 @@ def capture(fn):
 
 
 def step(model, optimizer, features, audio, present, targets, history=None, mouse_zero_weight=1.,
-         motion=None, plan=False):
+         motion=None, plan=False, teacher_logits=None):
     optimizer.zero_grad(set_to_none=True)
     with torch.autocast("cuda", dtype=torch.bfloat16, cache_enabled=False):
         if plan:
-            losses = model(features, audio, present, targets, motion=motion, mask=history)
+            losses = model(features, audio, present, targets, motion=motion, mask=history,
+                           teacher_logits=teacher_logits)
         else:
             losses = bc_loss(model(features, audio, present, targets[0], history=history, motion=motion),
                              targets, mouse_zero_weight)
@@ -60,7 +61,7 @@ class Stream:
         self.present = torch.ones((batch, 1), device="cuda", dtype=torch.bool)
         self.reset = torch.zeros(batch, device="cuda", dtype=torch.bool)
         self.history = torch.zeros(batch, 1, HISTORY_DIM, device="cuda") if model.c.history else None
-        self.motion = Motion("cuda", batch) if model.c.motion else None
+        self.motion = Motion("cuda", batch, grid=model.c.grid) if model.c.motion else None
 
     def feedback(self, executed):
         """Supply the actions actually applied, after any control overrides."""
