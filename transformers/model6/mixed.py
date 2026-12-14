@@ -99,8 +99,8 @@ class Mixed:
                 np.concatenate([getattr(d, key) for d in demos]) for key in ("state", "mouse", "buttons"))
             self.bits = np.asarray(BITS, np.uint64)
 
-    def get(self, step):
-        """Return synthetic states, recorded RGB, then labels in that order."""
+    def get(self, step, *, state_only=False, include_video_states=False):
+        """Optionally append recorded states after synthetic states in the same order as labels."""
         def draw(pool, n):
             return pool.take((step*self.world+self.rank)*n, n)
         ns = self.batch-self.real
@@ -116,7 +116,11 @@ class Mixed:
             keys.append(((self.buttons[rows, slots][..., None] >> self.bits) & 1).astype(bool))
         if self.real:
             idx = draw(self.video_idx, self.real)
-            rgb = torch.from_numpy(self.video.rgb[idx])
+            if state_only or include_video_states:
+                real_states = torch.from_numpy(self.video.states[idx])
+                states = real_states if states is None else torch.cat((states, real_states))
+            if not state_only:
+                rgb = torch.from_numpy(self.video.rgb[idx])
             mouse.append(self.video.mouse[idx])
             keys.append(self.video.keys[idx])
         return states, rgb, torch.from_numpy(np.concatenate(mouse)), torch.from_numpy(np.concatenate(keys))

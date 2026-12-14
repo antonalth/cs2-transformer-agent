@@ -190,3 +190,45 @@ bash transformers/model6/docker.sh loop4 /work/new_base.pt /work/new_masked.pt /
 ```
 
 [plan-score](plan_score.py) uses the policy's own predicted controls with fixed demo observations. [loop.py](loop.py) renders the actual resulting game state. Episode counters stop at termination. Terminal lanes stay in the batch until reset, so use active ticks for throughput when some episodes finish early. Live timing columns in the logs are rendering including input copy, encoder and policy, simulation, and total GPU time. The 16 columns of the saved episode arrays are ticks, horizontal path length, absolute camera movement, stationary ticks, return, done, win, loss, final X, final Y, yaw, pitch, starting X, starting Y, commanded movement ticks and ticks near the pitch limit.
+
+## Perception, local motion and structured teachers
+
+See the [perception experiments](../../docs/model6-perception.md) for scores and controls. These commands use the same snapshot and native labels as the 250 ms plans above. Use fresh output paths, and run training from host tmux. Each teacher uses a single device. Each student uses all four devices. The teachers see structured demo state only during offline training and scoring. No teacher weights or demo states are required by the distilled policy in the simulator.
+
+```bash
+run=transformers/model6/docker.sh
+data=(/work/dust31 /work/paired_dust /work/ticks64)
+for mode in motion ego scene; do
+    M6_GPU=0 bash "$run" teacher "${data[@]}" "/work/$mode.pt" --mode "$mode"
+done
+
+plan=(--batch 8 --steps 600 --snapshot /work/dust31 --video /work/paired_dust --real 1
+      --ticks64 /work/ticks64 --motion --plan-mask 0.5 --regions)
+bash "$run" ddp "${plan[@]}" --save /work/regions.pt
+bash "$run" ddp "${plan[@]}" --teacher /work/motion.pt --save /work/distilled.pt
+bash "$run" ddp "${plan[@]}" --grid --save /work/grid.pt
+```
+
+The perception probe inserts one small brightness change per frame on the GPU and scores which of 12 tiles contains it. Only the paired diagnostic uses a clean reference. The recovery probe fits a causal regressor on the training recordings and runs the frozen motion teacher on its predicted features. Use unique checkpoint basenames. The input order for the localization probe is the original masked planner followed by the regional planner.
+
+```bash
+for seed in 13 42; do
+    M6_GPU=0 bash "$run" perception /work/paired_dust /work/new_masked.pt /work/regions.pt --seed "$seed"
+done
+models=(/work/new_masked.pt /work/regions.pt /work/distilled.pt /work/grid.pt)
+M6_GPU=0 bash "$run" recovery /work/paired_dust /work/ticks64 /work/motion.pt "${models[@]}" --save /work/recovered
+M6_GPU=0 bash "$run" plan-score "${data[@]}" "${models[@]}" --diagnose --teachers /work/motion.pt /work/ego.pt /work/scene.pt
+for model in regions distilled grid; do
+    bash "$run" loop4 /work/new_base.pt "/work/$model.pt" "/work/loop-$model" --seed 8440 --batch 128 --settings p8-cool --modes 0 3
+done
+```
+
+The diagnostic loss uses the same weighted sum as behavioral cloning. With `idle=true` every preceding control embedding is replaced by idle. The input for a later head within one tick still includes earlier recorded components for that tick. Only the rollout metrics feed back all the model's own predictions. The separate visual and motion permutations rely on the current additive fusion at the end of the trunk.
+
+For the second set of duel starts, use the same models with a fresh seed and a unique directory for each run.
+
+```bash
+for model in new_masked regions distilled grid; do
+    bash "$run" loop4 /work/new_base.pt "/work/$model.pt" "/work/hold-$model" --seed 18740 --batch 256 --settings p8-cool --modes 0
+done
+```

@@ -98,20 +98,31 @@ class Planner(nn.Module):
             return lx, ly, a, b, btn
         return torch.cat((torch.stack((dx, choose(ly, 1), lat, lon), -1), flags), -1)
 
-    def loss(self, h, actions, mask=None):
+    def training_logits(self, h, actions, mask=None):
         before, target, valid = windows(actions)
         if mask is not None:
             before = torch.where(mask[..., None], neutral((1,), h.device), before)
         z = self.hidden(self.context(h.flatten(0, 1)), before.flatten(0, 1))
         logits = self.heads(z, target.flatten(0, 1))
+        return logits, target, valid
+
+    def loss(self, h, actions, mask=None, teacher_logits=None):
+        logits, target, valid = self.training_logits(h, actions, mask)
         losses = []
         for i, l in enumerate(logits[:4]):
             a = target[..., i]
             mask = valid & (a < l.shape[-1])
             nll = F.cross_entropy(l.float().flatten(0, 1), a.masked_fill(~mask, -1).flatten(),
                                   ignore_index=-1, reduction="sum")
+            if teacher_logits is not None:
+                probs = teacher_logits[i].detach().float().softmax(-1)
+                soft = -(probs*l.float().log_softmax(-1)).sum(-1)
+                nll = .5*(nll + (soft*mask.flatten(0, 1)).sum())
             losses.append(nll / mask.sum().clamp_min(1))
-        buttons = F.binary_cross_entropy_with_logits(logits[4].float(), target[..., 4:].flatten(0, 1).float(),
+        flags = target[..., 4:].flatten(0, 1).float()
+        if teacher_logits is not None:
+            flags = .5*(flags + teacher_logits[4].detach().float().sigmoid())
+        buttons = F.binary_cross_entropy_with_logits(logits[4].float(), flags,
                                                      reduction="none").mean(-1)
         losses.append((buttons*valid.flatten(0, 1)).sum()/valid.sum())
         return torch.stack(losses)
@@ -136,9 +147,9 @@ class PlanPolicy(Policy):
         del self.slots, self.head, self.dx, self.dy
         self.planner = Planner(c.width)
 
-    def forward(self, patches, audio, present, targets, *, motion=None, mask=None):
+    def forward(self, patches, audio, present, targets, *, motion=None, mask=None, teacher_logits=None):
         h = self.observe(patches, audio, present, motion=motion)
-        return self.planner.loss(h, pack(targets), mask)
+        return self.planner.loss(h, pack(targets), mask, teacher_logits)
 
 
 class Queue:

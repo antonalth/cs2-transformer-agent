@@ -15,6 +15,9 @@ from .policy import Policy, Config, bins, degrees, log_prob, labels, bc_loss, pr
 from .bc import scene_batch
 from .mixed import Mixed, Permutations
 from .motion import Motion
+from .teacher import Teacher, state_features
+from .perception import edit, tiles
+from .recovery import Recovery
 from .plan import PlanPolicy, Planner, Queue, neutral, windows
 from .loop import controls
 from .mouse import DECODERS, HEADS, decode, gated
@@ -32,6 +35,83 @@ class Tests(unittest.TestCase):
 
     def inputs(self, t):
         return torch.randn(2, t, 12, 24), torch.randn(2, t, 2, 1500), torch.rand(2, t) > .3
+
+    def test_edit_region_indexing(self):
+        x = torch.full((48, 240, 320, 3), 128, dtype=torch.uint8)
+        changed, region, diameter = edit(x, torch.Generator().manual_seed(7))
+        delta = (changed != x).any(-1)
+        occupied = delta.view(48, 15, 16, 20, 16).any((2, 4))
+        found = tiles(occupied.flatten(1)).any(2).squeeze(-1)
+        torch.testing.assert_close(found, torch.nn.functional.one_hot(region, 12).bool())
+        self.assertEqual(diameter.unique().tolist(), [6, 14])
+
+    def test_region_cache_and_isolation(self):
+        policy = Policy(replace(self.model.c, regions=True, patches=300))
+        patches = torch.randn(2, 5, 300, 24)
+        query = torch.randn(2, 48)
+        a = policy.regions.read(query, patches[:, 0])
+        patches[:, 0, 9*20+15] += 5
+        b = policy.regions.read(query, patches[:, 0])
+        self.assertEqual((a != b).any(-1).nonzero().tolist(), [[0, 7], [1, 7]])
+        _, audio, present = self.inputs(5)
+        h = policy.observe(patches, audio, present)
+        h.square().sum().backward()
+        self.assertTrue(all(p.grad is not None for p in policy.regions.parameters()))
+        with torch.no_grad():
+            cache = policy.new_cache(2)
+            out = [policy.observe(patches[:, i:i+1], audio[:, i:i+1], present[:, i:i+1], cache=cache)
+                   for i in range(5)]
+            torch.testing.assert_close(torch.cat(out, 1), h, atol=2e-5, rtol=2e-5)
+
+    @torch.no_grad()
+    def test_causal_teacher(self):
+        s = torch.randn(2, 6, 108)
+        s[..., -1] = 2
+        s[:, :2, 21] = torch.tensor([179., -179.])
+        motion = state_features(s)[0]
+        torch.testing.assert_close(motion[:, 1, 5], torch.full((2,), np.log(3), dtype=torch.float32))
+        self.assertEqual(motion[:, 0, :3].count_nonzero(), 0)
+        changed = s.clone()
+        changed[:, 3:, :-1] += 1
+        changed[..., 90:107] *= 10
+        for mode in ("motion", "ego", "scene"):
+            teacher = Teacher(mode)
+            expected = teacher.observe(s)
+            torch.testing.assert_close(teacher.observe(changed)[:, :3], expected[:, :3])
+            if mode == "motion":
+                torch.testing.assert_close(teacher.from_motion(motion), expected)
+                others = s.clone()
+                others[:, :, :18] += 1
+                torch.testing.assert_close(teacher.observe(others), expected)
+
+    def test_distillation_masks(self):
+        decoder = Planner(48, 64)
+        actions = neutral((2, 5, 4), "cpu")
+        actions[..., 2] = 3
+        h = torch.randn(2, 5, 48)
+        logits, _, valid = decoder.training_logits(h, actions)
+        soft = [x.detach().requires_grad_() for x in logits]
+        ref = decoder.loss(h, actions, teacher_logits=soft)
+        self.assertEqual(ref[2].item(), 0.)
+        ref.sum().backward()
+        self.assertTrue(all(x.grad is None for x in soft))
+        mutated = [x.masked_fill(~valid.flatten(0, 1)[..., None], -12) for x in soft]
+        torch.testing.assert_close(ref, decoder.loss(h, actions, teacher_logits=mutated))
+
+    def test_recovery_causality(self):
+        x = torch.randint(0, 256, (6, 240, 320, 3), dtype=torch.uint8)
+        grid = Motion("cpu", 2, grid=True)
+        flow = grid.clip(x)
+        torch.testing.assert_close(flow[:, -8:], Motion("cpu").clip(x))
+        for i, frame in enumerate(x):
+            live = grid.live(frame.expand(2, -1, -1, -1), torch.tensor([i == 0, i in (0, 3)]))
+            torch.testing.assert_close(live[0, 0], flow[i])
+            torch.testing.assert_close(live[1, 0], flow[0 if i == 3 else i])
+        self.assertEqual(flow[0].count_nonzero(), 0)
+        model = Recovery(flow[None])
+        x[4:] = 0
+        a, b = model(flow[None]), model(grid.clip(x)[None])
+        torch.testing.assert_close(a[:, :4], b[:, :4])
 
     def test_plan_windows(self):
         x = neutral((2, 6, 4), "cpu")
@@ -286,6 +366,22 @@ class Tests(unittest.TestCase):
             self.assertIsNone(rgb)
             for value, index in ((states, 0), (mouse, 3), (keys, 4)):
                 torch.testing.assert_close(value, torch.cat([x[index] for x in expected])[order])
+
+            batch.real = 2
+            batch.video_idx = Permutations(5, 43)
+            batch.video = type("Clips", (), {})()
+            tags = np.arange(5, dtype=np.float32)
+            batch.video.states = np.broadcast_to(tags[:, None, None], (5, 64, 108))
+            batch.video.rgb = tags
+            batch.video.mouse = np.broadcast_to(tags[:, None, None, None], (5, 64, 2, 2))
+            batch.video.keys = np.zeros((5, 64, 2, 11), dtype=bool)
+            synthetic, rgb, mouse, keys = batch.get(1)
+            combined, pixels, moves, flags = batch.get(1, include_video_states=True)
+            torch.testing.assert_close(combined[:-2], synthetic)
+            torch.testing.assert_close(combined[-2:, 0, 0], rgb)
+            torch.testing.assert_close(combined[-2:, 0, 0], moves[-2:, 0, 0, 0])
+            torch.testing.assert_close((pixels, moves, flags), (rgb, mouse, keys))
+            torch.testing.assert_close(batch.get(1, state_only=True), (combined, None, mouse, keys))
 
     def test_transition_metric(self):
         actions = labels(torch.zeros(1, 3, 2, 2), torch.zeros(1, 3, 2, 11, dtype=torch.bool))

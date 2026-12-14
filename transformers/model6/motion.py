@@ -3,15 +3,31 @@ import torch
 
 
 DIM = 8
+GRID_DIM = DIM * 55
 
 
 class Motion:
     """One clip per call, or one persistent batch of independent live streams."""
-    def __init__(self, device, batch=None):
+    def __init__(self, device, batch=None, grid=False):
         self.window = torch.outer(*(torch.hann_window(n, periodic=False, device=device)
                                     for n in (128, 192)))
         self.prev = None if batch is None else torch.zeros(batch, 128, 97, dtype=torch.complex64,
                                                           device=device)
+        self.grid = grid
+        if grid:
+            hann = torch.hann_window(64, periodic=False, device=device)
+            self.tile_window = torch.outer(hann, hann)
+            if batch:
+                self.prev_grid = torch.zeros(batch, 6, 9, 64, 33, dtype=torch.complex64, device=device)
+
+    def grid_spectrum(self, rgb):
+        gray = rgb[:, 8:232].float().mean(-1)
+        crops = gray.unfold(1, 64, 32).unfold(2, 64, 32)
+        return torch.fft.rfft2((crops-crops.mean((-2, -1), keepdim=True))*self.tile_window)
+
+    def combine(self, global_features, current, previous):
+        delta = self.pair(current.flatten(0, 2), previous.flatten(0, 2))
+        return torch.cat((delta.reshape(len(current), -1), global_features), -1)
 
     def spectrum(self, rgb):
         if rgb.shape[1:] != (240, 320, 3):
@@ -44,6 +60,9 @@ class Motion:
     def clip(self, rgb):
         spec = self.spectrum(rgb)
         features = self.pair(spec, spec.roll(1, 0))
+        if self.grid:
+            grid = self.grid_spectrum(rgb)
+            features = self.combine(features, grid, grid.roll(1, 0))
         features[0].zero_()
         return features
 
@@ -51,4 +70,8 @@ class Motion:
         spec = self.spectrum(rgb)
         features = self.pair(spec, self.prev)
         self.prev.copy_(spec)
+        if self.grid:
+            grid = self.grid_spectrum(rgb)
+            features = self.combine(features, grid, self.prev_grid)
+            self.prev_grid.copy_(grid)
         return features.masked_fill(fresh[:, None], 0)[:, None]
