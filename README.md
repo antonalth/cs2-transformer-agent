@@ -2,6 +2,12 @@
 
 One policy controls five Counter-Strike 2 players using first-person video and stereo audio.
 
+<p align="center">
+  <img src="docs/images/model6-deathmatch.gif" width="720" alt="Model 6 on Dust II. Four highlights from a private CS2 deathmatch, including two scoped AWP kills, an AK-47 triple, a Glock-18 triple and a Scout double.">
+  <br>
+  <sub><strong>Model 6 highlights</strong> · Private 24-player CS2 deathmatch · 51 kills and 23 deaths in 10 minutes</sub>
+</p>
+
 [Policy](transformers/model6/team_study_net.py) · [Training](transformers/model6/pro_train.sh) · [Evaluation](transformers/model6/pro_monitor.py) · [Simulator](https://github.com/antonalth/cs2model_cs2c_fork)
 
 ## Model 7
