@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+export STATE="$(realpath ../../.local-cs2dm)" ROOT="${ROOT:-/mnt/trainingdata/cs2-steam/arena}"
+export IP="${IP:-127.0.0.1}" GPU="${GPU:-3}"
+pci=$(nvidia-smi --id="$GPU" --query-gpu=pci.bus_id --format=csv,noheader)
+export RENDER=$(realpath -e /dev/dri/by-path/pci-${pci:4}-render)
+export CARD=$(realpath -e /dev/dri/by-path/pci-${pci:4}-card)
+export RENDER_GID=$(stat -c %g "$RENDER") CARD_GID=$(stat -c %g "$CARD")
+case "$1" in
+    init)
+        mkdir -p "$STATE/secure" "$STATE/frames" "$ROOT/home"
+        chmod 700 "$STATE" "$STATE/secure"
+        cd "$STATE"
+        test -s machine-id || openssl rand -hex 16 >machine-id
+        chmod 644 machine-id
+        test -s secure/password.txt || openssl rand -hex 20 >secure/password.txt
+        if [[ ! -s secure/cert.pem ]]; then
+            openssl req -x509 -newkey rsa:3072 -nodes -days 180 -addext "subjectAltName=IP:$IP" \
+                -subj "/CN=$IP" -keyout secure/key.pem -out secure/cert.pem
+        fi
+        openssl x509 -in secure/cert.pem -noout -fingerprint -sha256
+        docker run --rm --network none --user 0:0 --cap-drop ALL --cap-add CHOWN \
+            -v "$ROOT/home:/home/steam1" -v "$STATE/frames:/frames" --entrypoint chown \
+            cs2-arena:desktop 2001:2001 /frames /home/steam1
+        docker run --rm --network none --user 2001:2001 --cap-drop ALL -v "$STATE/frames:/frames" --entrypoint chmod cs2-arena:desktop 750 /frames
+        ;;
+    status)
+        docker ps --filter name=arena- --format '{{.Names}}   {{.Status}}   {{.Ports}}'
+        docker exec arena-web-1 timeout 5 curl --fail -sS -o /dev/null --cacert /secure/cert.pem "https://$IP:8443/"
+        echo "HTTPS ready"
+        docker exec arena-steam-1 timeout 9 python -B /opt/arena/check_server.py
+        docker exec arena-server timeout 5 python -B -c '
+import time, struct
+from pathlib import Path
+for name in ("target", "command"):
+    file = Path("/seat" if name=="command" and Path("/seat").is_dir() else "/bridge") / name
+    data = file.read_bytes() if file.exists() else b""
+    age = float("inf")
+    if len(data) >= 8:
+        stamp = struct.unpack_from("<q", data)[0]
+        age = time.monotonic() * 1000 - stamp / (1e6 if name == "command" else 1)
+    print(name, round(age, 1) if 0 <= age < 180 else "inactive", "ms" if 0 <= age < 180 else "")
+'
+        ;;
+    server|build-server|stage-server) exec bash server.sh "$1" ;;
+    policy) shift; exec bash policy.sh "$@" ;;
+    *) exec docker compose "$@" ;;
+esac

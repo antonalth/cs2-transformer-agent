@@ -5,6 +5,8 @@ services:
     working_dir: /workspace
     volumes:
       - ./:/workspace
+      # Resolve the workspace’s absolute artifact links inside the container.
+      - /mnt/trainingdata/cs2-model-training:/mnt/trainingdata/cs2-model-training
       - /mnt/trainingdata/dataset0/:/workspace/dataset0
       - /mnt/trainingdata/sampledata/:/workspace/data
       - pip-cache:/root/.cache/pip

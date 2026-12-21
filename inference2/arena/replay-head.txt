@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust II · Private game replay</title>
+<style>
+:root {color-scheme:light dark}
+body {font:16px/1.5 system-ui;margin:4vw auto;max-width:960px;padding:1rem;font-variant-numeric:tabular-nums}
+table {border-collapse:collapse;width:100%;font-size:14px}
+th,td {padding:.6em .2em;text-align:left;border-bottom:1px solid color-mix(in srgb,CanvasText 18%,Canvas)}
+input {width:100%;margin:12px 0}
+</style>

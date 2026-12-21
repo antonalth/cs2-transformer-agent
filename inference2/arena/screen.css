@@ -1,0 +1,23 @@
+* { box-sizing:border-box }
+body { margin:0; background:#0c1015; color:#f2f5fc; font:15px/1.5 system-ui,sans-serif; height:100dvh; display:flex; flex-direction:column }
+main { display:grid; place-items:center; flex:1; background:radial-gradient(ellipse at 50% 20%,#1d303c,transparent 65%) }
+.login { padding:36px; width:min(415px,95vw); background:#171e27; border:1px solid #344250; border-radius:14px; box-shadow:0 12px 50px #0004 }
+h1 { margin:28px 0 0; font-size:30px; letter-spacing:-1px }
+p,footer,#state { color:#b0becd; font-size:14px }
+p { margin:6px 0 26px }
+small { text-transform:uppercase; font:600 12px monospace; letter-spacing:1.6px; color:#7ff2cc }
+i { display:inline-block; transform:skew(-20deg); width:7px; height:11px; background:currentColor; margin:0 14px 0 2px; box-shadow:10px 0 }
+input,button { padding:9px 14px; border:1px solid #384756; background:#1b2633; color:inherit; border-radius:6px; font:inherit }
+input { background:#0c1015; width:100%; margin:8px 0 18px; padding:12px }
+input:focus { outline:2px solid #7ff2cc }
+button { cursor:pointer; font-size:14px; font-weight:600 }
+button:hover { filter:brightness(1.13) }
+.login button { width:100%; background:#7ff2cc; color:#042c28; padding:12px }
+#retry { display:none; color:#ffbaa8 }
+#retry:target { display:block }
+header,footer { display:flex; align-items:center; gap:20px; padding:10px 22px; background:#141b23; flex-wrap:wrap }
+#state { margin-right:auto }
+a { color:#7ff2cc }
+section { flex:1; min-height:0; overflow:hidden }
+footer { justify-content:center }
+@media(max-width:680px) { header { gap:8px; padding:8px } header b,footer { display:none } }

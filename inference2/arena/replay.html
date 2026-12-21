@@ -1,0 +1,63 @@
+<div id="seat-replay" class="tabular-nums">
+  <style>
+    #seat-replay {display:grid;gap:12px}
+    #seat-replay .split {display:grid;grid-template-columns: minmax(0,1.02fr) minmax(0,1fr);gap:14px; align-items:center}
+    #seat-replay img {width:100%;aspect-ratio:4/3;display:block;border-radius:6px}
+    #seat-replay .info {display:grid; gap:9px;min-width:0}
+    #seat-replay .readout {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+    @media (max-width:660px) {#seat-replay .split {grid-template-columns:1fr}}
+  </style>
+  <h3>First-person inputs · 55-kill baseline</h3>
+  <div class="split">
+    <img alt="Gamescope frame seen by the model" width="320" id="seat-frame">
+    <div class="info" aria-live="polite">
+      <div class="readout"><strong id="seat-gear"></strong><span id="seat-latency"></span></div>
+      <div class="table-responsive">
+        <table class="table table-sm text-small">
+          <thead><tr><th>Tick</th><th>Plan °<br>Right, up</th><th>Mouse counts<br>Right, down</th><th>Keys</th></tr></thead>
+          <tbody id="seat-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <label class="form-label"><span class="readout"><span id="seat-stamp"></span><span id="seat-index" class="text-muted"></span></span>
+    <input id="seat-slider" aria-label="Recorded decision" class="form-range" min="0" value="0" type="range" step="1">
+  </label>
+  <script type="application/json" id="seat-data">[]</script>
+</div>
+<script>
+(()=>{
+  const byId=id=>document.getElementById("seat-"+id);
+  const items=JSON.parse(byId("data").textContent), slider=byId("slider");
+  const names=["A","D","W","S","Space","Ctrl","Shift","E","R","LMB","RMB"];
+  slider.max=items.length-1;
+  function show(n){
+    n=Number.isInteger(n)&&items[n]?n:0;
+    const r=items[n];
+    slider.value=n;
+    byId("frame").src="data:image/jpeg;base64,"+r.jpeg;
+    byId("gear").textContent=r.gear;
+    byId("latency").textContent=r.ms+" ms to first input";
+    byId("stamp").textContent=r.clock+" elapsed";
+    byId("index").textContent="Sample "+(n+1)+" of "+items.length;
+    const rows=byId("rows");
+    rows.replaceChildren();
+    r.actions.forEach(([x,y,dx,dy,keys],i)=>{
+      const tr=rows.insertRow();
+      const labels=names.filter((key,j)=>keys&(1<<j)).join(" + ")||"–";
+      for(const cell of [i+1,x.toFixed(2)+", "+y.toFixed(2),dx+", "+dy,labels]){
+        tr.insertCell().textContent=cell;
+      }
+    });
+  }
+  slider.oninput=()=>show(slider.valueAsNumber);
+  slider.onchange=()=>{
+    const index=slider.valueAsNumber;
+    window.openai?.setWidgetState?.({modelContent:{time:items[index].clock},privateContent:{index}})?.catch(()=>{});
+  };
+  window.addEventListener("openai:set_globals",e=>{
+    if(e.detail?.globals?.widgetState)show(e.detail.globals.widgetState.privateContent?.index);
+  });
+  show(window.openai?.widgetState?.privateContent?.index);
+})();
+</script>

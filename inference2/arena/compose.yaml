@@ -1,0 +1,42 @@
+name: arena
+services:
+  steam:
+    image: cs2-arena:desktop
+    build: .
+    init: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges, apparmor=cs2-sim, seccomp=unconfined]
+    shm_size: 2gb
+    tmpfs: ["/tmp:exec,nosuid,size=4g"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU}"]
+              capabilities: [gpu]
+    devices:
+      - ${RENDER}
+      - ${CARD}
+    group_add: ["${RENDER_GID}", "${CARD_GID}"]
+    ports: ["${IP}:8443:8443/tcp"]
+    volumes:
+      - .:/opt/arena:ro
+      - ${STATE}/machine-id:/etc/machine-id:ro
+      - ${ROOT}/home:/home/steam1
+      - ${STATE}/frames:/frames
+  web:
+    image: cs2-arena:desktop
+    restart: unless-stopped
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    read_only: true
+    network_mode: service:steam
+    environment:
+      ORIGIN: https://${IP}:8443
+    volumes:
+      - .:/opt/arena:ro
+      - ${STATE}/secure:/secure:ro
+    entrypoint: [python, -B, /opt/arena/web.py]

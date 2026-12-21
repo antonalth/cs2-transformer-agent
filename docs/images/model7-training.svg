@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="706" viewBox="0 0 1120 706" role="img" aria-labelledby="title description">
+<title id="title">Model 7 training and evaluation</title>
+<desc id="description">Reconstruct the five human views, train on actions, plans and perception, run free-for-all and team PPO, fit a combat head, then continue with mixed PPO. Fixed scenarios compare checkpoints.</desc>
+<defs>
+<marker id="sea" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#006c68"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#155696"/></marker>
+<marker id="plum" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#613da1"/></marker>
+<marker id="gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#935018"/></marker>
+<marker id="ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#203955"/></marker>
+<marker id="white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#133154"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="42" y="38" font-size="14" font-weight="700" text-anchor="start" letter-spacing="1.3" fill="#203955">02   /   TRAINING     ·     FOUR GPUS</text>
+<text x="42" y="78" font-size="31" font-weight="700" text-anchor="start" letter-spacing="0" fill="#132b46">What each stage teaches the policy</text>
+<rect x="42" y="112" width="654" height="102" rx="12" fill="#e8f2fe" stroke="#78a9dc" stroke-width="1.6"/>
+<text x="369" y="145" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#155696">Human demonstrations    ·    7 maps</text>
+<text x="369" y="171" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">1,534 demos → synchronized scenes → online RGB and stereo</text>
+<text x="369" y="195" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">322.38M valid player decisions   ·   clips up to 60 seconds</text>
+<rect x="718" y="112" width="360" height="102" rx="12" fill="#e2f5f0" stroke="#50a89c" stroke-width="1.6"/>
+<text x="898" y="145" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#006c68">Extra simulator views</text>
+<text x="898" y="171" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">Visible enemies and teammates</text>
+<text x="898" y="195" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">Perception labels only</text>
+<path d="M370 215 V246" stroke="#155696" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#blue)"/>
+<path d="M898 215 V246" stroke="#006c68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#sea)"/>
+<rect x="42" y="248" width="1036" height="94" rx="12" fill="#eef3f8" stroke="#9bb3ca" stroke-width="1.6"/>
+<text x="560" y="289" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#203955">01    Supervised learning    ·    one pass from fresh policy weights</text>
+<text x="560" y="315" font-size="17" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">Human actions + 0.35 × human trajectory + 0.50 × perception    ·    frozen ViT    ·    Muon + AdamW</text>
+<path d="M199 343 V380" stroke="#203955" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#ink)"/>
+<rect x="42" y="382" width="306" height="105" rx="12" fill="#f0ebff" stroke="#a995dc" stroke-width="1.6"/>
+<text x="195" y="416.5" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#613da1">02    Solo PPO</text>
+<text x="195" y="442.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">20M FFA decisions</text>
+<text x="195" y="466.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">1 policy vs 23 bots</text>
+<path d="M349 435 H386" stroke="#613da1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#plum)"/>
+<rect x="388" y="382" width="304" height="105" rx="12" fill="#f0ebff" stroke="#a995dc" stroke-width="1.6"/>
+<text x="540" y="416.5" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#613da1">03    Team PPO</text>
+<text x="540" y="442.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">10M TDM decisions</text>
+<text x="540" y="466.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">5 learned teammates</text>
+<path d="M693 435 H730" stroke="#613da1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#plum)"/>
+<rect x="732" y="382" width="346" height="105" rx="12" fill="#fff2da" stroke="#deaa60" stroke-width="1.6"/>
+<text x="905" y="416.5" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#935018">04    Combat supervision</text>
+<text x="905" y="442.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">1.024M draws from bot clips</text>
+<text x="905" y="466.5" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">Fit the aim and trigger head</text>
+<path d="M905 488 V526" stroke="#935018" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#gold)"/>
+<rect x="542" y="528" width="536" height="132" rx="12" fill="#f0ebff" stroke="#a995dc" stroke-width="1.6"/>
+<text x="810" y="564" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#613da1">05    Mixed PPO    ·    20M target</text>
+<text x="810" y="590" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">10M decisions in 5v5 round mode</text>
+<text x="810" y="614" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">5M team deathmatch   +   5M free-for-all</text>
+<text x="810" y="638" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">Keep the detector and visual grid fixed.</text>
+<path d="M541 594 H499" stroke="#613da1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#plum)"/>
+<rect x="42" y="528" width="455" height="132" rx="12" fill="#ffffff" stroke="#b0c2d7" stroke-width="1.6"/>
+<text x="269.5" y="564" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#133154">Fixed evaluation    ·    Dust II</text>
+<text x="269.5" y="590" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">32 FFA starts + 24 starts per team mode</text>
+<text x="269.5" y="614" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">TDM, full rounds and late rounds</text>
+<text x="269.5" y="638" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#2d425b">K/D, wins, movement and camera snaps</text>
+</g>
+</svg>
